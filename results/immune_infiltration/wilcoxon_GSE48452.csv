@@ -1,0 +1,45 @@
+"cell","comp","median_g1","median_g2","n1","n2","p","padj"
+"Macrophages M0","NAFL vs HC",0.0146,0.0306,14,41,0.0357,0.44
+"Plasma cells","NAFL vs HC",0.0823,0.1004,14,41,0.059,0.44
+"Monocytes","NAFL vs HC",0.0758,0.0653,14,41,0.0911,0.4972
+"T cells CD4 naive","NAFL vs HC",0,0,14,41,0.113,0.4972
+"T cells CD4 memory resting","NAFL vs HC",0.006,0.0215,14,41,0.453,1
+"B cells naive","NAFL vs HC",0,0,14,41,0.475,1
+"Dendritic cells activated","NAFL vs HC",0,0,14,41,0.478,1
+"Macrophages M1","NAFL vs HC",0.031,0.0232,14,41,0.547,1
+"T cells CD8","NAFL vs HC",0.1881,0.1993,14,41,0.586,1
+"Mast cells resting","NAFL vs HC",0.0876,0.0834,14,41,0.586,1
+"T cells follicular helper","NAFL vs HC",0,0,14,41,0.593,1
+"Macrophages M2","NAFL vs HC",0.1901,0.1729,14,41,0.695,1
+"Neutrophils","NAFL vs HC",0.0149,0.0121,14,41,0.705,1
+"NK cells activated","NAFL vs HC",0.1454,0.1378,14,41,0.738,1
+"B cells memory","NAFL vs HC",0.0572,0.0596,14,41,0.767,1
+"T cells regulatory (Tregs)","NAFL vs HC",0.0561,0.0564,14,41,0.928,1
+"T cells CD4 memory activated","NAFL vs HC",0,0,14,41,1,1
+"T cells gamma delta","NAFL vs HC",0,0,14,41,1,1
+"NK cells resting","NAFL vs HC",0,0,14,41,1,1
+"Dendritic cells resting","NAFL vs HC",0,0,14,41,1,1
+"Mast cells activated","NAFL vs HC",0,0,14,41,1,1
+"Eosinophils","NAFL vs HC",0,0,14,41,1,1
+"Macrophages M2","NASH vs HC",0.1264,0.1729,18,41,0.0117,0.2706
+"Mast cells resting","NASH vs HC",0.1088,0.0834,18,41,0.0123,0.2706
+"Plasma cells","NASH vs HC",0.0863,0.1004,18,41,0.0525,0.44
+"T cells follicular helper","NASH vs HC",0,0,18,41,0.06,0.44
+"NK cells activated","NASH vs HC",0.1533,0.1378,18,41,0.0767,0.482114285714286
+"Monocytes","NASH vs HC",0.0735,0.0653,18,41,0.113,0.4972
+"T cells regulatory (Tregs)","NASH vs HC",0.0493,0.0564,18,41,0.156,0.624
+"Macrophages M1","NASH vs HC",0.0315,0.0232,18,41,0.269,0.934153846153846
+"T cells CD8","NASH vs HC",0.1916,0.1993,18,41,0.276,0.934153846153846
+"B cells naive","NASH vs HC",0.0014,0,18,41,0.301,0.946
+"B cells memory","NASH vs HC",0.0693,0.0596,18,41,0.498,1
+"Macrophages M0","NASH vs HC",0.0343,0.0306,18,41,0.581,1
+"Dendritic cells activated","NASH vs HC",0,0,18,41,0.647,1
+"Neutrophils","NASH vs HC",0.014,0.0121,18,41,0.688,1
+"T cells CD4 naive","NASH vs HC",0,0,18,41,1,1
+"T cells CD4 memory resting","NASH vs HC",0.0259,0.0215,18,41,1,1
+"T cells CD4 memory activated","NASH vs HC",0,0,18,41,1,1
+"T cells gamma delta","NASH vs HC",0,0,18,41,1,1
+"NK cells resting","NASH vs HC",0,0,18,41,1,1
+"Dendritic cells resting","NASH vs HC",0,0,18,41,1,1
+"Mast cells activated","NASH vs HC",0,0,18,41,1,1
+"Eosinophils","NASH vs HC",0,0,18,41,1,1
