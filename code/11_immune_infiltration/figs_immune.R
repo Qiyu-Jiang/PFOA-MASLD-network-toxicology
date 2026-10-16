@@ -11,7 +11,7 @@ theme_set(theme_classic(base_size = 12) + theme(text = element_text(family="Aria
 cells28 <- c("Activated B cell","Activated CD4 T cell","Activated CD8 T cell","Activated dendritic cell",
  "CD56bright natural killer cell","CD56dim natural killer cell","Central memory CD4 T cell",
  "Central memory CD8 T cell","Effector memory CD4 T cell","Effector memory CD8 T cell",
- "Eosinophil","Gamma delta T cell","Immature  B cell","Immature dendritic cell","MDSC","Macrophage",
+ "Eosinophil","Gamma delta T cell","Immature B cell","Immature dendritic cell","MDSC","Macrophage",
  "Mast cell","Memory B cell","Monocyte","Natural killer T cell","Natural killer cell","Neutrophil",
  "Plasmacytoid dendritic cell","Regulatory T cell","T follicular helper cell","Type 1 T helper cell",
  "Type 17 T helper cell","Type 2 T helper cell")
@@ -26,7 +26,7 @@ d1 <- read_ss("GSE48452"); d2 <- read_ss("GSE89632"); d3 <- read_ss("GSE126848")
 ## Fig A: GSE48452 显著细胞箱线图
 sig_cells <- c("CD56bright natural killer cell","Activated dendritic cell","Natural killer T cell",
                "Central memory CD4 T cell","Activated CD4 T cell","Gamma delta T cell",
-               "Immature  B cell","Mast cell")
+               "Immature B cell","Mast cell")
 pA <- do.call(rbind, lapply(sig_cells, function(ct)
   data.frame(cell=ct, group=d1$group, score=d1[[ct]])))
 pA$cell <- factor(pA$cell, levels = sig_cells)
