@@ -25,12 +25,14 @@ docs/                     method notes
 
 ## MD / MM-GBSA (current)
 
-The MD pipeline in `code/09_md_gromacs/` reproduces the simulations reported in the manuscript:
+The MD pipeline in `code/09_md_gromacs/` reproduces the analysis of the simulations reported in the manuscript,
+starting from the production `md.tpr`/`md.xtc` files (system build, equilibration and production are described by
+the `mdp` files and Methods; topologies and starting structures are available from the authors on request):
 
 - GROMACS 2024.2; AMBER14SB receptor; TIP3P water; 0.15 M NaCl; 2 fs timestep; 310 K; NVT 0.5 ns then NPT 5 ns,
   followed by 100 ns unrestrained NPT production; coordinates saved every 10 ps.
 - PFOA (net charge −1) parameterised with GAFF2 and AM1-BCC charges (AmberTools 26 `antechamber`, ACPYPE).
-- Analysis after `gmx trjconv -pbc cluster`: backbone/ligand RMSD, Cα RMSF, Rg, SASA, all-atom minimum distance and
+- Analysis after `gmx trjconv -pbc mol -center`: backbone/ligand RMSD, Cα RMSF, Rg, SASA, all-atom minimum distance and
   contacts (<0.45 nm); FEL from the RMSD–Rg joint distribution.
 - MM-GBSA with gmx_MMPBSA 1.5.0.3 (igb = 5, mbondi2, 0.15 M salt) on 251 frames evenly spaced over the final 50 ns.
 

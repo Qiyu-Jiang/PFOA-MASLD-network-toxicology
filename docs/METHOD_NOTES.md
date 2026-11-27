@@ -8,12 +8,15 @@
   converted with ACPYPE).
 - Equilibration: 0.5 ns NVT with positional restraints on protein heavy atoms, then 5 ns NPT with restraint
   reference coordinates scaled by centre of mass; production: 100 ns unrestrained NPT; frames every 10 ps.
-- Trajectories made whole and compact (`gmx trjconv -pbc cluster`) before analysis. Metrics: backbone and ligand
+- Trajectories made whole and compact (`gmx trjconv -pbc mol -center`) before analysis. Metrics: backbone and ligand
   RMSD, per-residue Cα RMSF, Rg, SASA, all-atom (hydrogen-inclusive) protein–ligand minimum distance, and contact
   counts (protein atoms within 0.45 nm of PFOA); FEL from the joint RMSD–Rg distribution over the final 80 ns.
 - MM-GBSA: gmx_MMPBSA 1.5.0.3 (AmberTools 26 sander; igb = 5, mbondi2 radii, 0.15 M salt) on 251 frames evenly
   spaced over the final 50 ns (every 20th 10-ps frame). Per-residue decomposition is not strictly additive and is
   interpreted qualitatively.
+- Scope of the distributed code: `00`–`07` scripts assume pre-existing production `md.tpr`/`md.xtc`; system build,
+  solvation and the EM/NVT/NPT/production runs are described by the `mdp` files and Methods. Topologies and starting
+  structures are available from the authors on request.
 - Docking: AutoDock Vina 1.2.5, 25 Å search box, rigid receptor; native-ligand redocking recovered 4/7 assessable
   ligands within 2.0 Å (median 1.14 Å). PPARγ (2PRG) native ligand was not recovered (3.00 Å) and its pose is
   exploratory; MMP9 (1GKC) was docked with the catalytic zinc removed (exploratory).
