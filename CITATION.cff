@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this code or data, please cite the associated manuscript."
-title: "PFOA-MASLD network toxicology: integrated multi-omics, machine learning, docking and MD analyses"
+title: "Serum PFOA, Liver Enzymes, and Network Toxicology: Exposure-Anchored Inflammatory and Metabolic Targets in MASLD"
 authors:
   - family-names: "Kong"
     given-names: "Aoran"
@@ -10,5 +10,5 @@ authors:
     given-names: "Huantian"
   - family-names: "Jiang"
     given-names: "Qiyu"
-version: "1.1"
-date-released: "2026-09-29"
+version: "2.0"
+date-released: "2026-11-27"

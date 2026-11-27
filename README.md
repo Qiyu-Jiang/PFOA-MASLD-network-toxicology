@@ -1,66 +1,71 @@
-# PFOA-MASLD network toxicology: integrated multi-omics, machine learning, docking and MD analyses
+# PFOA–MASLD network toxicology: docking, explicit-solvent MD and human exposure anchoring
 
 Code and processed data accompanying the manuscript:
 
-> *Integrated Network Toxicology, Machine Learning and Molecular Docking Prioritize Candidate Targets Linking
-> PFOA Exposure to Non-Alcoholic Fatty Liver Disease: A Computational Study*.
+> **Serum PFOA, Liver Enzymes, and Network Toxicology: Exposure-Anchored Inflammatory and Metabolic Targets in MASLD**
 
-The study integrates (i) network toxicology (PFOA targets from CTD, SwissTargetPrediction, TargetNet, PharmMapper and SEA;
-disease genes from the GSE89632 discovery cohort and the DisGeNET, GeneCards and CTD databases), (ii) a cross-validated
-six-algorithm cytoHubba consensus on a STRING PPI network, (iii) functional enrichment, (iv) a three-selector
-machine-learning signature with external testing and nested cross-validation, (v) molecular docking of PFOA against
-eight selected network targets, (vi) 100-ns all-atom molecular dynamics (MD, implicit solvent) with MM-GBSA estimates for
-the three strongest complexes, (vii) independent public-data validation in a liver-biopsy cohort (GSE126848) and
-single-cell data (GSE344087; 22,674 cells), and (viii) a human exposure anchor in NHANES 2015-2018 (serum PFOA vs
-liver enzymes; see `code/08_public_validation/nhanes_analysis.R`).
+This repository supports the P1 manuscript. It covers (i) network toxicology (PFOA targets from CTD, SwissTargetPrediction,
+TargetNet, PharmMapper and SEA; disease genes from GSE89632 and CTD/DisGeNET/GeneCards), (ii) a STRING v12 PPI network
+and six-algorithm cytoHubba consensus, (iii) functional enrichment, (iv) molecular docking of PFOA against eight network
+targets, (v) 100-ns all-atom **explicit-solvent** MD (GROMACS 2024.2, AMBER14SB, TIP3P, 0.15 M NaCl; PFOA with
+GAFF2/AM1-BCC) and MM-GBSA for the PPARα, PPARγ and AKT1 complexes, (vi) expression checks in GSE48452 and GSE126848,
+(vii) single-cell expression in GSE344087, and (viii) a survey-weighted NHANES 2015–2018 exposure anchor
+(serum PFOA vs ALT/AST/GGT and the fatty-liver index).
 
 ## Repository layout
 
 ```
-code/        analysis scripts in execution order (R + Python)
-data/        processed result tables (see below)
-md_inputs/   MD system inputs (OpenMM system.xml, minimized states, start structures)
-docs/        method notes and repository documentation
+code/                     analysis scripts in execution order (R + Python)
+code/09_md_gromacs/       current MD/MM-GBSA pipeline (GROMACS, explicit solvent)
+code/09_md_gromacs/mdp/   em.mdp, nvt.mdp, npt.mdp, md.mdp
+data/                     processed result tables
+data/md_gromacs/          per-frame MD series, per-snapshot MM-GBSA, contacts, per-residue decomposition
+docs/                     method notes
 ```
+
+## MD / MM-GBSA (current)
+
+The MD pipeline in `code/09_md_gromacs/` reproduces the simulations reported in the manuscript:
+
+- GROMACS 2024.2; AMBER14SB receptor; TIP3P water; 0.15 M NaCl; 2 fs timestep; 310 K; NVT 0.5 ns then NPT 5 ns,
+  followed by 100 ns unrestrained NPT production; coordinates saved every 10 ps.
+- PFOA (net charge −1) parameterised with GAFF2 and AM1-BCC charges (AmberTools 26 `antechamber`, ACPYPE).
+- Analysis after `gmx trjconv -pbc cluster`: backbone/ligand RMSD, Cα RMSF, Rg, SASA, all-atom minimum distance and
+  contacts (<0.45 nm); FEL from the RMSD–Rg joint distribution.
+- MM-GBSA with gmx_MMPBSA 1.5.0.3 (igb = 5, mbondi2, 0.15 M salt) on 251 frames evenly spaced over the final 50 ns.
+
+Legacy note: earlier OpenMM/OBC2 **implicit-solvent** runs were superseded by the explicit-solvent production reported
+here; those inputs and series have been removed from this repository so that only the manuscript's method is distributed.
 
 ## Key processed data
 
 | File | Content |
 |---|---|
-| `data/intersection_genes_479.txt` | 479 shared PFOA-NAFLD genes |
-| `data/hub_scores_all_nodes.csv` | per-node scores for the six algorithms (official EPC export included; the superseded fixed-threshold EPC variant is kept as a clearly labelled column) |
-| `data/hub_consensus_top10_six_algorithms.csv` | top-10 per algorithm (official plugin + custom implementation check) |
-| `data/cytohubba_official_scores.csv` | full official Cytoscape cytoHubba export (457 nodes x 12 methods) |
-| `data/cytohubba_epc_replication.csv`, `data/cytohubba_epc_comparison_meta.json` | EPC adaptive-threshold replication vs official export (rho = 0.9965; top-10 overlap 8/10) |
-| `data/five_algorithm_core_targets.csv` | five-algorithm robust core (strict/extended) |
-| `data/ml/` | feature matrices, five-gene signature, selector lists, nested-CV and ROC data |
-| `data/cohort/gse126848_score_per_sample.csv` | per-sample five-gene signature scores (GSE126848) |
-| `data/specificity_controls.json` | hypergeometric / permutation / stratified specificity analyses (script: `code/02_target_merge/run_10_specificity_controls.py`; inputs in `data/specificity/`) |
-| `data/nhanes/` | NHANES 2015-2018 analysis dataset, results, ALT-quartile and covariate-sensitivity analyses |
-| `data/docking/redocking_validation.csv` | native-ligand redocking validation (pose-recovery heavy-atom RMSD for 8 co-crystallized complexes; Table S17) |
-| `data/md/TableS18_per_residue_contacts.csv`, `data/md/TableS19_hbond_occupancy.csv` | per-residue PFOA–protein contact occupancy and geometric H-bond occupancy for the three 100-ns complexes (Arg273 95.9%, Asn54 87.9%, Ser289 91.9%; Table S18/S19) |
-| `data/deg/`, `data/md/`, `data/mmgbsa/`, `data/docking/`, `data/enrichment/` | differential expression, MD time series, MM-GBSA, docking and enrichment outputs |
+| `data/md_gromacs/Table_S7_MD_per_frame_time_series.csv` | per-frame backbone RMSD, ligand RMSD, Rg, SASA and contacts (20–100 ns) |
+| `data/md_gromacs/Table_S8_MMGBSA_per_snapshot.csv` | per-snapshot MM-GBSA ΔTOTAL (251 frames, final 50 ns) |
+| `data/md_gromacs/Table_S18_protein_PFOA_distance_contacts.csv` | per-frame minimum protein–PFOA distance and contact counts |
+| `data/md_gromacs/Table_S19_MMPBSA_per_residue_decomposition.csv` | per-residue MM-GBSA decomposition |
+| `data/intersection_genes_479.txt` | 479 shared PFOA–MASLD genes |
+| `data/hub_scores_all_nodes.csv` | per-node scores for the six algorithms |
+| `data/docking/redocking_validation.csv` | native-ligand redocking validation (Table S17) |
+| `data/nhanes/` | NHANES analysis dataset and survey-weighted results |
 
-## Reproduction
+## Companion manuscript
 
-1. **Environment.** Python >= 3.10 with the packages in `requirements.txt`; R >= 4.3 with `limma`, `clusterProfiler`,
-   `org.Hs.eg.db`, `ggplot2`, `pROC`, `pheatmap`, `survey`. MD additionally requires `openmm`, `openmmforcefields`,
-   `openff-toolkit`, `pdbfixer`, `mdtraj`.
-2. **Pipeline order.** `code/01` -> `code/02` -> `code/03` -> `code/04` -> `code/05` -> `code/06` -> `code/07`;
-   public-data validation and the NHANES anchor in `code/08`; MD in `code/09` (systems built with `md_build2.py`;
-   inputs in `md_inputs/`; analyses with `md_analyze_final.py` and `mmgbsa.py`).
-3. **Inputs.** Raw datasets are public: GEO accessions GSE89632, GSE48452, GSE126848, GSE344087; CDC NHANES 2015-2018
-   (https://www.cdc.gov/nchs/nhanes/); STRING v12; PDB entries 3O96, 1K7L, 2PRG and the other docked receptors.
+The companion machine-learning/immune-infiltration/nomogram manuscript from the same group shares the 479-gene set.
+Its code and data are kept for completeness but are **not** part of the P1 analyses:
+
+- `code/05_ml/`, `code/11_immune_infiltration/`, `code/12_nomogram/`
+- `data/ml/`, `data/cohort/gse126848_score_per_sample.csv`
+
+The present manuscript uses the shared set for docking, explicit-solvent MD and NHANES anchoring only.
 
 ## Software versions
 
-See `docs/METHOD_NOTES.md` for software/pipeline parameters. Scripts retain the original project-root variables
-(e.g. `BASE`, `base`, `RUNS`); update them to your local paths before rerunning.
+GROMACS 2024.2; AmberTools 26; ACPYPE; gmx_MMPBSA 1.5.0.3; AutoDock Vina 1.2.5; Open Babel 3.1.0; Cytoscape 3.10.4
+(cytoHubba 0.1); STRING v12; R 4.6 with `survey` and `limma`. Scripts retain the original project-root variables
+(e.g. `BASE`, `RUNS`); update them to your local paths before rerunning.
 
 ## License
 
 Code: MIT (see `LICENSE`). Processed data: CC BY 4.0 (see `LICENSE-DATA`).
-
-## Contact
-
-Qiyu Jiang (corresponding author), email: jiangqiyu@hbmu.edu.cn

@@ -1,37 +1,57 @@
 # Method notes
 
-- PPI network: STRING v12 export, confidence >= 0.4 combined score (see manuscript Methods for exact
-  thresholds); hub consensus: cytoHubba (MCC, MNC, Degree, Closeness, Radiality, EPC), top-10 per
-  algorithm; cross-validated against a custom Python implementation (records of the comparison
-  are available from the authors).
-- Machine learning: three selector families (LASSO logistic regression, random forest, SVM-RFE),
-  intersection-based signature; external testing in GSE48452 (and per-cohort splits as described).
-- Docking: Vina, exhaustiveness 32 (see script); receptor preparation as documented in `code/07_docking`.
-- MD: OpenMM 8.6.1; Amber14SB + OBC2; OpenFF 2.2.0 ("Sage") for PFOA (MMFF94 charges, net charge -1);
-  hydrogen-mass repartitioning (3 amu); 4-fs timestep; hydrogen bonds constrained; 300 K Langevin
-  (1 ps^-1); 100 ns production per complex; frames every 50 ps.
-- MM-GBSA: single-trajectory approach; 25 snapshots per complex (50-100 ns); user is referred to the
-  manuscript for the interpretation caveats (anionic ligand; relative ranking).
+## MD and MM-GBSA (explicit solvent; current protocol)
+
+- GROMACS 2024.2; AMBER14SB force field; TIP3P water; 0.15 M NaCl; 2 fs integration; LINCS constraints;
+  PME electrostatics (1.0 nm cutoff); 310 K (Nosé–Hoover) and 1 bar (Parrinello–Rahman).
+- PFOA (net charge −1, carboxylate) parameterised with GAFF2 and AM1-BCC charges (AmberTools 26 `antechamber`,
+  converted with ACPYPE).
+- Equilibration: 0.5 ns NVT with positional restraints on protein heavy atoms, then 5 ns NPT with restraint
+  reference coordinates scaled by centre of mass; production: 100 ns unrestrained NPT; frames every 10 ps.
+- Trajectories made whole and compact (`gmx trjconv -pbc cluster`) before analysis. Metrics: backbone and ligand
+  RMSD, per-residue Cα RMSF, Rg, SASA, all-atom (hydrogen-inclusive) protein–ligand minimum distance, and contact
+  counts (protein atoms within 0.45 nm of PFOA); FEL from the joint RMSD–Rg distribution over the final 80 ns.
+- MM-GBSA: gmx_MMPBSA 1.5.0.3 (AmberTools 26 sander; igb = 5, mbondi2 radii, 0.15 M salt) on 251 frames evenly
+  spaced over the final 50 ns (every 20th 10-ps frame). Per-residue decomposition is not strictly additive and is
+  interpreted qualitatively.
+- Docking: AutoDock Vina 1.2.5, 25 Å search box, rigid receptor; native-ligand redocking recovered 4/7 assessable
+  ligands within 2.0 Å (median 1.14 Å). PPARγ (2PRG) native ligand was not recovered (3.00 Å) and its pose is
+  exploratory; MMP9 (1GKC) was docked with the catalytic zinc removed (exploratory).
+
+Legacy note: earlier OpenMM 8.6.1/OBC2 implicit-solvent runs (4 fs, 300 K, 25 MM-GBSA frames, MMFF94 charges) are
+superseded by the explicit-solvent protocol above and are not part of this manuscript. Their inputs and series have
+been removed from this repository.
+
+## Network and hub prioritisation
+
+- PPI network: STRING v12 export, confidence >= 0.4 combined score; hub consensus: cytoHubba (MCC, MNC, Degree,
+  Closeness, Radiality, EPC), top-10 per algorithm; cross-validated against a custom Python implementation.
+- EPC: a naive fixed-threshold percolation variant degenerates on this dense network (mass ties) and is excluded;
+  the final analysis uses the official cytoHubba plugin EPC, reproduced with an adaptive-threshold implementation
+  (`run_09`; Spearman rho = 0.9965; top-10 overlap 8/10 within Monte-Carlo noise).
+
+## Machine learning (companion manuscript)
+
+- Three selector families (LASSO logistic regression, random forest, SVM-RFE), intersection-based signature;
+  external testing in GSE48452. Code in `code/05_ml/`; data in `data/ml/`. Not used in the P1 manuscript.
+
+## NHANES anchor
+
+Survey-weighted linear models (R `survey`; two-cycle PFAS subsample weights, strata/PSU design) of log-transformed
+ALT/AST/GGT and FLI on log2 serum PFOA (sum of linear and branched isomers; below-LOD values imputed as LOD/√2 by
+NHANES), adjusted for age, sex, race/ethnicity, BMI, cotinine and cycle (NHANES 2015–2018; n = 3,212 adults).
+Outputs in `data/nhanes/`.
 
 ## Paths and environment
 
-Scripts retain the original project-root variables (e.g., `BASE`, `base`, `RUNS`); update them to your local paths before rerunning.
-## NHANES anchor
-
-Survey-weighted linear models (R `survey`; two-cycle PFAS subsample weights, strata/PSU design) of log-transformed ALT/AST/GGT and FLI on log2 serum PFOA (sum of linear and branched isomers), adjusted for age, sex, race/ethnicity, BMI, cotinine and cycle (NHANES 2015-2018; n = 3,212 adults). Outputs in `data/nhanes/`.
-
-## cytoHubba EPC note
-
-A naive fixed-threshold percolation variant of EPC degenerates on this dense network (mass ties) and is excluded; the final analysis uses the official cytoHubba plugin EPC, reproduced with an adaptive-threshold implementation (`run_09`; Spearman rho = 0.9965; top-10 overlap 8/10 within Monte-Carlo noise). Full score exports are provided in `data/`.
+Scripts retain the original project-root variables (e.g. `BASE`, `base`, `RUNS`); update them to your local paths
+before rerunning.
 
 ## Changelog
 
-- NHANES anchor reworked to survey-weighted models with FLI on the point scale, per-model n, ALT-quartile and covariate sensitivity analyses (`data/nhanes/`).
-- Specificity controls script (`run_10_specificity_controls.py`) and inputs (`data/specificity/`) added; hypergeometric expectation documented as a conservative upper bound.
-- Hub-score export repacked from the corrected official-EPC file (superseded fixed-threshold variant kept as a labelled column).
-- TargetNet/PharmMapper counts documented to distinguish raw tool outputs from post-harmonisation retention.
-- Table S15 (hub/signature expression and provenance) added to the supplementary package.
-- Author list, CITATION.cff, LICENSE and README aligned to the final version; requirements.txt pinned to tested versions; LICENSE-DATA (CC BY 4.0) added.
-- Repository documentation consolidated; source comments and console output standardized to English.
-- Docking note clarified for MMP9 (1GKC): the catalytic zinc is removed during receptor preparation (metal-site limitation); docking summary wording matches the manuscript.
-- Figures regenerated: collision-free Figure 4 label placement; Figure 13 with explicit A/B/C panels and corrected axis symbols; Figure 6 colour scale switched to -log10(p.adjust); Figure 2 caption wording aligned.
+- 2026-11-27: MD/MM-GBSA section replaced with the explicit-solvent GROMACS protocol used in the P1 manuscript;
+  `code/09_md_gromacs/` and `data/md_gromacs/` added; superseded OpenMM/OBC2 implicit-solvent inputs and series
+  removed; README and CITATION.cff aligned to the P1 title.
+- Earlier: NHANES survey-weighted models; specificity controls; hub-score export repacked from the corrected official
+  EPC file; TargetNet/PharmMapper counts documented; Table S15 added; docking note clarified for MMP9 (zinc removed);
+  figures regenerated.

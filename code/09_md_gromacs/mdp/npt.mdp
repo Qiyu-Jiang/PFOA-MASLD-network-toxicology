@@ -1,0 +1,30 @@
+; NPT equilibration, 5 ns @ 1 bar
+; 修复点: 1) 恒压器 Parrinello-Rahman -> C-rescale (平衡段对未弛豫体系更稳, 产出段切回 PR)
+;         2) 恒温器 V-rescale (同 NVT 理由)
+;         3) 保留 -DPOSRES: 平衡段蛋白带位置约束, 产出段不带 (md.mdp 无 define)
+;         4) tc-grps 两组; nstlist=20
+integrator              = md
+dt                      = 0.002
+nsteps                  = 2500000
+nstenergy               = 500
+nstlog                  = 500
+nstxout-compressed      = 5000
+continuation            = yes
+define                  = -DPOSRES
+constraints             = h-bonds
+cutoff-scheme           = Verlet
+nstlist                 = 20
+coulombtype             = PME
+rcoulomb                = 1.0
+rvdw                    = 1.0
+pbc                     = xyz
+tcoupl                  = V-rescale
+tc-grps                 = Protein non-Protein
+tau_t                   = 0.1 0.1
+ref_t                   = 310 310
+pcoupl                  = C-rescale
+tau_p                   = 2.0
+ref_p                   = 1.0
+compressibility         = 4.5e-5
+ld_seed                 = 2026
+refcoord_scaling     = com

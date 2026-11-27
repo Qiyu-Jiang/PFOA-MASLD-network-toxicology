@@ -1,0 +1,24 @@
+; production, 100 ns NPT
+integrator              = md
+dt                      = 0.002
+nsteps                  = 50000000        ; 100 ns
+nstenergy               = 5000            ; every 10 ps
+nstlog                  = 5000
+nstxout-compressed      = 5000            ; every 10 ps
+continuation            = yes
+constraints             = h-bonds
+cutoff-scheme           = Verlet
+nstlist                 = 10
+coulombtype             = PME
+rcoulomb                = 1.0
+rvdw                    = 1.0
+pbc                     = xyz
+tcoupl                  = Nose-Hoover
+tc-grps                 = System
+tau_t                   = 0.1
+ref_t                   = 310
+pcoupl                  = Parrinello-Rahman
+tau_p                   = 2.0
+ref_p                   = 1.0
+compressibility         = 4.5e-5
+ld_seed                 = 2026

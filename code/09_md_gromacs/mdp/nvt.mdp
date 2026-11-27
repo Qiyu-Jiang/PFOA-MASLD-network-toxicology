@@ -1,0 +1,30 @@
+; NVT equilibration, 0.5 ns @ 310 K
+; 修复点: 1) 恒温器 Nose-Hoover -> V-rescale (从最小化结构直接上 NH 会温度振荡;
+;            产出段再切回 Nose-Hoover, 与 PET 文一致)
+;         2) 加 define = -DPOSRES: 蛋白位置约束下让溶剂先平衡 (posre.itp 由 pdb2gmx 生成,
+;            03 步已保留 include)
+;         3) tc-grps 拆 Protein / non-Protein 两组 (更标准; 单组亦可)
+integrator              = md
+dt                      = 0.002
+nsteps                  = 250000
+nstenergy               = 500
+nstlog                  = 500
+nstxout-compressed      = 5000
+continuation            = no
+gen_vel                  = yes        ; 从最小化结构直接进 NVT 必须给初速度(否则 0 K 起步)
+gen_temp                 = 310
+gen_seed                 = 2026
+define                  = -DPOSRES
+constraints             = h-bonds
+cutoff-scheme           = Verlet
+nstlist                 = 20
+coulombtype             = PME
+rcoulomb                = 1.0
+rvdw                    = 1.0
+pbc                     = xyz
+tcoupl                  = V-rescale
+tc-grps                 = Protein non-Protein
+tau_t                   = 0.1 0.1
+ref_t                   = 310 310
+pcoupl                  = no
+ld_seed                 = 2026
