@@ -56,9 +56,9 @@ fit_outcome <- function(f, label, scale = c("log", "linear")) {
   b <- co["log2pfoa", 1]; se <- co["log2pfoa", 2]; pv <- co["log2pfoa", 4]
   n_model <- tryCatch(length(m$residuals), error = function(e) NA_integer_)
   if (scale == "log") {
-    est <- (2^b - 1) * 100
-    lo <- (2^(b - 1.96 * se) - 1) * 100
-    hi <- (2^(b + 1.96 * se) - 1) * 100
+    est <- (exp(b) - 1) * 100
+    lo <- (exp(b - qt(0.975, degf(des)) * se) - 1) * 100
+    hi <- (exp(b + qt(0.975, degf(des)) * se) - 1) * 100
     unit <- "percent"
     cat(sprintf("%-4s per doubling PFOA: %+0.2f%% (95%%CI %+0.2f..%+0.2f), p=%.4g, n=%d\n", label, est, lo, hi, pv, n_model))
   } else {
@@ -93,8 +93,8 @@ for (lv in c("2", "3", "4")) {
   if (nm %in% rownames(co)) {
     b <- co[nm, 1]; se <- co[nm, 2]; pv <- co[nm, 4]
     q_rows <- rbind(q_rows, data.frame(quartile = paste0("Q", lv, " vs Q1"),
-                                       pct_change = (2^b - 1) * 100, ci_lo = (2^(b - 1.96 * se) - 1) * 100,
-                                       ci_hi = (2^(b + 1.96 * se) - 1) * 100, p = pv))
+                                       pct_change = (exp(b) - 1) * 100, ci_lo = (exp(b - qt(0.975, degf(des2)) * se) - 1) * 100,
+                                       ci_hi = (exp(b + qt(0.975, degf(des2)) * se) - 1) * 100, p = pv))
   }
 }
 print(q_rows)
