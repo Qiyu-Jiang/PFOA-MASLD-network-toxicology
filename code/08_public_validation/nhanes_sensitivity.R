@@ -73,7 +73,7 @@ fit2 <- function(f, label, scale, tag) {
   b <- co["log2pfoa", 1]; se <- co["log2pfoa", 2]; pv <- co["log2pfoa", 4]
   n_model <- tryCatch(length(m$residuals), error = function(e) NA_integer_)
   if (scale == "log") {
-    est <- (exp(b) - 1) * 100; lo <- (exp(b - qt(0.975, degf(des)) * se) - 1) * 100; hi <- (exp(b + qt(0.975, degf(des)) * se) - 1) * 100
+    est <- (exp(b) - 1) * 100; lo <- (exp(b - qt(0.975, degf(des2)) * se) - 1) * 100; hi <- (exp(b + qt(0.975, degf(des2)) * se) - 1) * 100
     unit <- "percent"
   } else {
     est <- b; lo <- b - 1.96 * se; hi <- b + 1.96 * se; unit <- "points"
